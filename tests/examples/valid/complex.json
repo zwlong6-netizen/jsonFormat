@@ -1,0 +1,27 @@
+{
+  "name": "张三",
+  "age": 35,
+  "skills": ["JavaScript", "Python", "Go"],
+  "projects": [
+    {
+      "name": "Project A",
+      "status": "completed",
+      "team": 5
+    },
+    {
+      "name": "Project B",
+      "status": "in-progress",
+      "team": 3
+    }
+  ],
+  "settings": {
+    "theme": "dark",
+    "notifications": true,
+    "language": "zh-CN"
+  },
+  "metadata": {
+    "created": "2026-01-01T00:00:00Z",
+    "updated": "2026-03-11T12:00:00Z",
+    "version": 1.0
+  }
+}

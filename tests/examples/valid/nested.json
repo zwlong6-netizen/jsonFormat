@@ -1,0 +1,10 @@
+{
+  "user": {
+    "name": "Alice",
+    "age": 25,
+    "address": {
+      "city": "Beijing",
+      "zip": "100000"
+    }
+  }
+}

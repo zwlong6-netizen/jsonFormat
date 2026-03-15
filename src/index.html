@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 格式化工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.8;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+
+        .input-section, .output-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .buttons {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        #clearBtn {
+            background-color: #95a5a6;
+        }
+
+        #clearBtn:hover {
+            background-color: #7f8c8d;
+        }
+
+        #copyBtn {
+            background-color: #27ae60;
+        }
+
+        #copyBtn:hover {
+            background-color: #219653;
+        }
+
+        .result-container {
+            min-height: 300px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow: auto;
+        }
+
+        .error {
+            color: #e74c3c;
+            background-color: #fdf2f2;
+            border-color: #fed7d7;
+        }
+
+        .success {
+            color: #27ae60;
+            background-color: #f2fdf2;
+            border-color: #d7fed7;
+        }
+
+        .instructions {
+            background-color: #e3f2fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .instructions h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .input-section, .output-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>JSON 格式化工具</h1>
+            <div class="subtitle">验证和格式化您的 JSON 数据</div>
+        </header>
+
+        <div class="instructions">
+            <h3>使用说明</h3>
+            <ul>
+                <li>在左侧输入框中粘贴或输入您的 JSON</li>
+                <li>点击"格式化"按钮处理 JSON</li>
+                <li>查看右侧格式化结果或错误提示</li>
+                <li>使用"清空"按钮清除所有内容</li>
+                <li>使用"复制"按钮复制格式化结果</li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">输入 JSON</h2>
+                <textarea id="inputJson" placeholder="在此输入 JSON..."></textarea>
+                <div class="buttons">
+                    <button id="formatBtn">格式化</button>
+                    <button id="clearBtn">清空</button>
+                    <button id="copyBtn" disabled>复制</button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">输出结果</h2>
+                <div id="result" class="result-container">格式化结果将显示在这里...</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>JSON 格式化工具 &copy; 2026 | 纯前端实现，无需服务器</p>
+        </footer>
+    </div>
+
+    <script>
+        // JSON 格式化工具函数
+        function formatJson(jsonString) {
+            try {
+                // 验证 JSON 是否合法
+                const parsed = JSON.parse(jsonString);
+
+                // 格式化 JSON，使用 2 个空格缩进
+                const formatted = JSON.stringify(parsed, null, 2);
+
+                return {
+                    success: true,
+                    data: formatted
+                };
+            } catch (error) {
+                // 处理 JSON 解析错误
+                return {
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+
+        // 更新结果显示
+        function updateResult(result) {
+            const resultDiv = document.getElementById('result');
+            const copyBtn = document.getElementById('copyBtn');
+
+            if (result.success) {
+                resultDiv.textContent = result.data;
+                resultDiv.className = 'result-container success';
+                copyBtn.disabled = false;
+            } else {
+                resultDiv.textContent = `错误: ${result.error}`;
+                resultDiv.className = 'result-container error';
+                copyBtn.disabled = true;
+            }
+        }
+
+        // 复制结果到剪贴板
+        function copyToClipboard() {
+            const resultDiv = document.getElementById('result');
+            const text = resultDiv.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            }).catch(err => {
+                console.error('复制失败:', err);
+                alert('复制失败，请手动复制');
+            });
+        }
+
+        // 清空所有内容
+        function clearAll() {
+            document.getElementById('inputJson').value = '';
+            document.getElementById('result').textContent = '格式化结果将显示在这里...';
+            document.getElementById('result').className = 'result-container';
+            document.getElementById('copyBtn').disabled = true;
+        }
+
+        // 初始化事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            const formatBtn = document.getElementById('formatBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const inputJson = document.getElementById('inputJson');
+
+            // 格式化按钮点击事件
+            formatBtn.addEventListener('click', function() {
+                const jsonString = inputJson.value;
+                const result = formatJson(jsonString);
+                updateResult(result);
+            });
+
+            // 清空按钮点击事件
+            clearBtn.addEventListener('click', clearAll);
+
+            // 复制按钮点击事件
+            copyBtn.addEventListener('click', copyToClipboard);
+
+            // 回车快捷键支持
+            inputJson.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    const jsonString = inputJson.value;
+                    const result = formatJson(jsonString);
+                    updateResult(result);
+                }
+            });
+
+            // 文件上传功能
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.json';
+            fileInput.style.display = 'none';
+            document.body.appendChild(fileInput);
+
+            // 添加"加载文件"按钮
+            const loadFileBtn = document.createElement('button');
+            loadFileBtn.textContent = '加载文件';
+            loadFileBtn.style.marginLeft = '10px';
+            loadFileBtn.style.backgroundColor = '#f39c12';
+            document.querySelector('.buttons').appendChild(loadFileBtn);
+
+            loadFileBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                // 限制文件大小 10MB
+                const maxSize = 10 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert('文件过大！请选择小于 10MB 的文件。');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    inputJson.value = event.target.result;
+                    fileInput.value = '';
+                };
+                reader.onerror = function() {
+                    alert('读取文件失败！');
+                };
+                reader.readAsText(file);
+            });
+
+            // 拖拽文件支持
+            inputJson.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                inputJson.style.borderColor = '#3498db';
+            });
+
+            inputJson.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                inputJson.style.borderColor = '#ddd';
+            });
+
+            inputJson.addEventListener('drop', function(e) {
+                e.preventDefault();
+                inputJson.style.borderColor = '#ddd';
+
+                const file = e.dataTransfer.files[0];
+                if (!file) return;
+
+                const maxSize = 10 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert('文件过大！请选择小于 10MB 的文件。');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    inputJson.value = event.target.result;
+                };
+                reader.onerror = function() {
+                    alert('读取文件失败！');
+                };
+                reader.readAsText(file);
+            });
+        });
+    </script>
+</body>
+</html>
